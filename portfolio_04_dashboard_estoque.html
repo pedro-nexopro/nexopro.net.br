@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Controle de Estoque — Rede Varejo Brasil</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1117; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; }
+
+  header {
+    background: linear-gradient(90deg, #1a1f2e 0%, #16213e 100%);
+    padding: 18px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #2d3748;
+  }
+  .logo { font-size: 20px; font-weight: 700; color: #76e4f7; }
+  .logo span { color: #e2e8f0; }
+  .header-meta { font-size: 13px; color: #718096; }
+  .header-meta strong { color: #a0aec0; }
+
+  main { padding: 24px 32px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi-card {
+    background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 18px 18px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 12px 0 0 12px; }
+  .kpi-card.c1::before { background: #76e4f7; }
+  .kpi-card.c2::before { background: #68d391; }
+  .kpi-card.c3::before { background: #fc8181; }
+  .kpi-card.c4::before { background: #f6e05e; }
+  .kpi-card.c5::before { background: #b794f4; }
+
+  .kpi-label { font-size: 10px; color: #718096; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #f7fafc; margin-bottom: 4px; }
+  .kpi-delta { font-size: 11px; }
+  .up { color: #68d391; }
+  .down { color: #fc8181; }
+  .warn { color: #f6e05e; }
+  .kpi-sub { font-size: 10px; color: #4a5568; margin-top: 3px; }
+
+  .charts-row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .charts-row.two { grid-template-columns: 1fr 1fr; }
+  .charts-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .charts-row.big-small { grid-template-columns: 2fr 1fr; }
+
+  .chart-card { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 20px; }
+  .chart-title { font-size: 13px; font-weight: 600; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .chart-subtitle { font-size: 11px; color: #4a5568; margin-bottom: 16px; }
+
+  /* ABC pills */
+  .abc-a { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; background:#1a365d; color:#63b3ed; }
+  .abc-b { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; background:#1c4532; color:#68d391; }
+  .abc-c { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; background:#3d3000; color:#f6e05e; }
+
+  .status-ok { color: #68d391; font-weight: 600; }
+  .status-low { color: #f6e05e; font-weight: 600; }
+  .status-rupt { color: #fc8181; font-weight: 600; }
+  .status-excess { color: #b794f4; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th { padding: 9px 10px; text-align: left; font-size: 10px; font-weight: 600; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #2d3748; }
+  tbody td { padding: 9px 10px; color: #e2e8f0; border-bottom: 1px solid #1e2533; }
+  tbody tr:hover { background: #20263a; }
+
+  .gauge-wrap { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
+  .gauge-item { }
+  .gauge-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+  .gauge-track { height: 10px; background: #2d3748; border-radius: 5px; overflow: hidden; }
+  .gauge-fill { height: 100%; border-radius: 5px; }
+
+  footer { text-align: center; padding: 16px; font-size: 11px; color: #4a5568; border-top: 1px solid #2d3748; margin-top: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Nexo<span>Pro</span> · Controle de Estoque</div>
+    <div class="header-meta" style="margin-top:4px;">Rede Varejo Brasil · <strong>Posição Dez/2024</strong> · 8 Deptos</div>
+  </div>
+  <div style="text-align:right;">
+    <div class="header-meta">Referência: <strong>31/12/2024</strong></div>
+    <div class="header-meta" style="margin-top:2px;">4.820 SKUs ativos</div>
+  </div>
+</header>
+
+<main>
+  <div class="kpi-grid">
+    <div class="kpi-card c1">
+      <div class="kpi-label">Estoque Total</div>
+      <div class="kpi-value">R$ 4,82M</div>
+      <div class="kpi-delta up">▼ 6,4% vs Nov</div>
+      <div class="kpi-sub">4.820 SKUs ativos</div>
+    </div>
+    <div class="kpi-card c2">
+      <div class="kpi-label">Giro de Estoque</div>
+      <div class="kpi-value">3,82×</div>
+      <div class="kpi-delta up">▲ vs 3,41 em 2023</div>
+      <div class="kpi-sub">Rotatividade anual</div>
+    </div>
+    <div class="kpi-card c3">
+      <div class="kpi-label">Itens em Ruptura</div>
+      <div class="kpi-value">184</div>
+      <div class="kpi-delta down">▲ 38 vs semana ant.</div>
+      <div class="kpi-sub">3,8% do portfólio</div>
+    </div>
+    <div class="kpi-card c4">
+      <div class="kpi-label">Cobertura Média</div>
+      <div class="kpi-value">24 dias</div>
+      <div class="kpi-delta warn">Meta: 18–22 dias</div>
+      <div class="kpi-sub">Acima do ideal</div>
+    </div>
+    <div class="kpi-card c5">
+      <div class="kpi-label">Estoque Excessivo</div>
+      <div class="kpi-value">R$ 680K</div>
+      <div class="kpi-delta down">▲ 14,1% vs meta</div>
+      <div class="kpi-sub">280 SKUs acima 45d</div>
+    </div>
+  </div>
+
+  <div class="charts-row big-small">
+    <div class="chart-card">
+      <div class="chart-title">Evolução do Estoque e Giro</div>
+      <div class="chart-subtitle">R$ em estoque vs giro mensal · 2024</div>
+      <div style="position:relative;height:260px;">
+        <canvas id="chartEvolucao"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Cobertura por Departamento</div>
+      <div class="chart-subtitle">Dias de estoque · Meta: 18–22 dias</div>
+      <div class="gauge-wrap" style="margin-top:8px;">
+        <div class="gauge-item">
+          <div class="gauge-label"><span>FLV</span><span class="status-ok">8 dias ✓</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:36%;background:#68d391;"></div></div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label"><span>Padaria</span><span class="status-ok">3 dias ✓</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:14%;background:#68d391;"></div></div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label"><span>Mercearia Seca</span><span class="status-low">28 dias ⚡</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:63%;background:#f6e05e;"></div></div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label"><span>Bebidas</span><span class="status-low">32 dias ⚡</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:73%;background:#f6e05e;"></div></div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label"><span>Limpeza</span><span class="status-excess">41 dias ▲</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:93%;background:#b794f4;"></div></div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label"><span>HPC / Cosméticos</span><span class="status-excess">48 dias ▲</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:100%;background:#fc8181;"></div></div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label"><span>Frios</span><span class="status-ok">12 dias ✓</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:55%;background:#68d391;"></div></div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label"><span>Açougue</span><span class="status-ok">7 dias ✓</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:32%;background:#68d391;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-row three">
+    <div class="chart-card">
+      <div class="chart-title">Ruptura por Departamento</div>
+      <div class="chart-subtitle">Itens sem estoque disponível</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartRuptura"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Curva ABC — SKUs</div>
+      <div class="chart-subtitle">Concentração de faturamento por grupo</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartABC"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Estoque × Faturamento</div>
+      <div class="chart-subtitle">R$ em estoque vs R$ em faturamento — Deptos</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartComp"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Top 15 SKUs em Risco — Ruptura ou Excesso</div>
+    <div class="chart-subtitle">SKUs críticos que impactam receita ou imobilizam capital</div>
+    <table style="margin-top:12px;">
+      <thead>
+        <tr>
+          <th>SKU</th><th>Produto</th><th>Depto</th><th>Curva</th>
+          <th>Estoque Atual</th><th>Venda Média/dia</th><th>Cobertura</th>
+          <th>Ponto de Reposição</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>10482</td><td><strong>Refrigerante Cola 2L</strong></td><td>Bebidas</td><td><span class="abc-a">A</span></td><td>0 un</td><td>48 un</td><td>0 dias</td><td>240 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>20341</td><td><strong>Azeite Extra Virgem 500ml</strong></td><td>Mercearia</td><td><span class="abc-a">A</span></td><td>12 un</td><td>18 un</td><td>0,7 dias</td><td>90 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>30812</td><td><strong>Leite Integral 1L</strong></td><td>Frios</td><td><span class="abc-a">A</span></td><td>24 un</td><td>62 un</td><td>0,4 dias</td><td>310 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>10928</td><td><strong>Cerveja Long Neck 330ml</strong></td><td>Bebidas</td><td><span class="abc-a">A</span></td><td>6 un</td><td>38 un</td><td>0,2 dias</td><td>190 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>44210</td><td><strong>Sabão em Pó 1kg</strong></td><td>Limpeza</td><td><span class="abc-b">B</span></td><td>840 un</td><td>14 un</td><td>60 dias</td><td>56 un</td><td class="status-excess">🟣 Excesso</td></tr>
+        <tr><td>44811</td><td><strong>Amaciante Roupa 2L</strong></td><td>Limpeza</td><td><span class="abc-b">B</span></td><td>620 un</td><td>9 un</td><td>69 dias</td><td>45 un</td><td class="status-excess">🟣 Excesso</td></tr>
+        <tr><td>52340</td><td><strong>Shampoo 400ml</strong></td><td>HPC</td><td><span class="abc-b">B</span></td><td>480 un</td><td>7 un</td><td>69 dias</td><td>35 un</td><td class="status-excess">🟣 Excesso</td></tr>
+        <tr><td>20882</td><td><strong>Macarrão Espaguete 500g</strong></td><td>Mercearia</td><td><span class="abc-a">A</span></td><td>18 un</td><td>28 un</td><td>0,6 dias</td><td>140 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>52810</td><td><strong>Protetor Solar FPS 50</strong></td><td>HPC</td><td><span class="abc-c">C</span></td><td>390 un</td><td>4 un</td><td>98 dias</td><td>20 un</td><td class="status-excess">🟣 Excesso</td></tr>
+        <tr><td>31240</td><td><strong>Queijo Minas Frescal 400g</strong></td><td>Frios</td><td><span class="abc-a">A</span></td><td>8 un</td><td>32 un</td><td>0,3 dias</td><td>160 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>10342</td><td><strong>Suco de Laranja 1L</strong></td><td>Bebidas</td><td><span class="abc-b">B</span></td><td>4 un</td><td>16 un</td><td>0,3 dias</td><td>80 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>44980</td><td><strong>Desinfetante 1L</strong></td><td>Limpeza</td><td><span class="abc-b">B</span></td><td>520 un</td><td>11 un</td><td>47 dias</td><td>55 un</td><td class="status-excess">🟣 Excesso</td></tr>
+        <tr><td>20120</td><td><strong>Arroz Agulhinha 5kg</strong></td><td>Mercearia</td><td><span class="abc-a">A</span></td><td>0 un</td><td>42 un</td><td>0 dias</td><td>210 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>20284</td><td><strong>Feijão Carioca 1kg</strong></td><td>Mercearia</td><td><span class="abc-a">A</span></td><td>3 un</td><td>36 un</td><td>0,1 dias</td><td>180 un</td><td class="status-rupt">🔴 Ruptura</td></tr>
+        <tr><td>52110</td><td><strong>Condicionador 400ml</strong></td><td>HPC</td><td><span class="abc-b">B</span></td><td>410 un</td><td>7 un</td><td>59 dias</td><td>35 un</td><td class="status-excess">🟣 Excesso</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer>Dashboard criado por NexoPro · Dados fictícios para fins de demonstração · 2024</footer>
+
+<script>
+const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const estoqueVal = [5.1,5.4,5.2,4.9,5.0,4.8,4.6,4.9,5.1,5.3,5.2,4.82];
+const giro = [3.2,3.0,3.4,3.6,3.5,3.7,3.9,3.8,3.7,3.9,3.8,4.1];
+
+new Chart(document.getElementById('chartEvolucao'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Estoque R$M', data: estoqueVal, backgroundColor: 'rgba(118,228,247,0.4)', borderColor: '#76e4f7', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+      { label: 'Giro', data: giro, type: 'line', borderColor: '#68d391', borderWidth: 2, pointRadius: 3, fill: false, tension: 0.4, yAxisID: 'y1' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#a0aec0', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 10 } }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#718096', font: { size: 10 }, callback: v => 'R$' + v + 'M' }, grid: { color: '#1e2533' }, position: 'left' },
+      y1: { ticks: { color: '#68d391', font: { size: 10 }, callback: v => v + 'x' }, grid: { display: false }, position: 'right', min: 0, max: 6 }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartRuptura'), {
+  type: 'bar',
+  data: {
+    labels: ['Mercearia','Bebidas','HPC','Frios','Limpeza','Açougue','FLV','Padaria'],
+    datasets: [{ data: [62,48,28,22,14,8,2,0], backgroundColor: v => [62,48,28,22,14,8,2,0][v.dataIndex] > 30 ? '#fc8181' : [62,48,28,22,14,8,2,0][v.dataIndex] > 15 ? '#f6e05e' : '#68d391', borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 9 } }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#a0aec0', font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartABC'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Curva A (7% SKUs, 70% fat.)','Curva B (23% SKUs, 25% fat.)','Curva C (70% SKUs, 5% fat.)'],
+    datasets: [{ data: [70, 25, 5], backgroundColor: ['#63b3ed','#68d391','#f6e05e'], borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { color: '#a0aec0', font: { size: 10 }, boxWidth: 10 } } },
+    cutout: '60%'
+  }
+});
+
+new Chart(document.getElementById('chartComp'), {
+  type: 'bar',
+  data: {
+    labels: ['Mercearia','Bebidas','FLV','HPC','Limpeza','Frios','Açougue','Padaria'],
+    datasets: [
+      { label: 'Fat. R$k', data: [5888,3312,1840,1840,2208,1640,980,1120], backgroundColor: 'rgba(99,179,237,0.5)', borderRadius: 4 },
+      { label: 'Estoque R$k', data: [1820,1420,240,680,520,380,180,40], backgroundColor: 'rgba(118,228,247,0.6)', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#a0aec0', font: { size: 10 } } } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 9 } }, grid: { display: false } },
+      y: { ticks: { color: '#718096', font: { size: 9 }, callback: v => v/1000 + 'M' }, grid: { color: '#1e2533' } }
+    }
+  }
+});
+</script>
+</body>
+</html>

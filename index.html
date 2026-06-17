@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexo Pro — Consultoria de Dados e IA para Varejo e Indústria</title>
+  <meta name="description" content="Transformamos dados operacionais em decisões claras e automatizadas. Especialistas em BI, Python e IA para varejo e indústria." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --bg2: #1a1f2e;
+      --bg3: #16213e;
+      --border: #2d3748;
+      --text: #e2e8f0;
+      --muted: #718096;
+      --accent: #63b3ed;
+      --accent2: #4299e1;
+      --green: #48bb78;
+      --purple: #9f7aea;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .logo span { color: var(--text); }
+    nav ul {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    nav ul a {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    nav ul a:hover { color: var(--text); text-decoration: none; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 100px 40px 80px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(99,179,237,.12);
+      color: var(--accent);
+      border: 1px solid rgba(99,179,237,.3);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      letter-spacing: .5px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 36px;
+    }
+    .cta-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity .2s, transform .15s;
+      display: inline-block;
+    }
+    .btn:hover { opacity: .88; transform: translateY(-1px); text-decoration: none; }
+    .btn-primary { background: var(--accent2); color: #fff; }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+    /* ── RESULTS STRIP ── */
+    .results-strip {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 40px;
+    }
+    .results-grid {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+      text-align: center;
+    }
+    .result-item .number {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .result-item .label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ── SECTION ── */
+    section {
+      padding: 80px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    section h2 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    section .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 48px;
+      max-width: 600px;
+    }
+
+    /* ── SERVICES ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .service-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      transition: border-color .2s;
+    }
+    .service-card:hover { border-color: var(--accent); }
+    .service-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+    .service-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .service-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .service-card ul {
+      margin-top: 12px;
+      padding-left: 16px;
+    }
+    .service-card ul li {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* ── PORTFOLIO ── */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .portfolio-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color .2s, transform .2s;
+    }
+    .portfolio-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .portfolio-thumb {
+      background: var(--bg3);
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    .portfolio-info {
+      padding: 20px;
+    }
+    .portfolio-info h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .portfolio-info p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .portfolio-result {
+      background: rgba(72,187,120,.08);
+      border: 1px solid rgba(72,187,120,.2);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .btn-sm {
+      padding: 8px 18px;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+
+    /* ── PAIN POINTS ── */
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .pain-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px 24px;
+    }
+    .pain-card p {
+      font-size: 14px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .pain-card p::before { content: '"'; }
+    .pain-card p::after { content: '"'; }
+
+    /* ── CTA FINAL ── */
+    .cta-section {
+      text-align: center;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 80px 40px;
+    }
+    .cta-section h2 {
+      font-size: clamp(24px, 3vw, 40px);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .cta-section p {
+      color: var(--muted);
+      font-size: 17px;
+      margin-bottom: 32px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer p { font-size: 13px; color: var(--muted); }
+    footer .footer-links { display: flex; gap: 20px; }
+    footer .footer-links a { font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 20px; }
+      nav ul { gap: 16px; }
+      .hero { padding: 60px 20px 60px; }
+      section { padding: 60px 20px; }
+      .results-strip { padding: 32px 20px; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Nexo<span>Pro</span></div>
+    <ul>
+      <li><a href="#servicos">Serviços</a></li>
+      <li><a href="#portfolio">Portfólio</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">Consultoria de Dados & IA</div>
+    <h1>Seus dados mostram onde você está<br><em>perdendo dinheiro.</em><br>A gente transforma isso em decisão.</h1>
+    <p>Especialistas em BI, automação e inteligência artificial para varejo e indústria. Do dado bruto à decisão clara — em semanas, não meses.</p>
+    <div class="cta-group">
+      <a href="mailto:contato@nexopro.net.br" class="btn btn-primary">Falar com um especialista</a>
+      <a href="#portfolio" class="btn btn-outline">Ver portfólio</a>
+    </div>
+  </div>
+
+  <!-- RESULTS STRIP -->
+  <div class="results-strip">
+    <div class="results-grid">
+      <div class="result-item">
+        <div class="number">−18%</div>
+        <div class="label">Redução de shrinkage em 6 meses</div>
+      </div>
+      <div class="result-item">
+        <div class="number">3d → 4h</div>
+        <div class="label">Fechamento mensal automatizado</div>
+      </div>
+      <div class="result-item">
+        <div class="number">R$680K</div>
+        <div class="label">Excesso de estoque identificado</div>
+      </div>
+      <div class="result-item">
+        <div class="number">62%</div>
+        <div class="label">Das rupturas críticas eliminadas em 30 dias</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUEM ATENDEMOS -->
+  <section>
+    <div class="section-label">Quem atendemos</div>
+    <h2>Você reconhece alguma dessas situações?</h2>
+    <p class="subtitle">Se sim, a Nexo Pro foi feita para a sua empresa.</p>
+    <div class="pain-grid">
+      <div class="pain-card"><p>Não sei quais lojas ou produtos estão me dando prejuízo</p></div>
+      <div class="pain-card"><p>O fechamento do mês demora dias e ainda erra</p></div>
+      <div class="pain-card"><p>Minha equipe passa metade do tempo atualizando planilha</p></div>
+      <div class="pain-card"><p>Perco estoque e não sei onde está o problema</p></div>
+    </div>
+  </section>
+
+  <!-- SERVIÇOS -->
+  <section id="servicos">
+    <div class="section-label">O que fazemos</div>
+    <h2>Serviços</h2>
+    <p class="subtitle">Soluções sob medida para varejo e indústria. Entregamos resultado de negócio, não quantidade de gráficos.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">📊</div>
+        <h3>Dashboards de BI</h3>
+        <p>Painéis em Power BI com dados reais do seu negócio. Decisões que antes dependiam de reunião passam a ser tomadas em segundos.</p>
+        <ul>
+          <li>Dashboard de Vendas e KPIs</li>
+          <li>Prevenção de Perdas (Shrinkage)</li>
+          <li>DRE Gerencial</li>
+          <li>Estoque e Curva ABC</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">⚙️</div>
+        <h3>Automação com Python</h3>
+        <p>Scripts que eliminam processos manuais repetitivos: consolidação de planilhas, relatórios automáticos, alertas por e-mail ou WhatsApp.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🤖</div>
+        <h3>IA Aplicada a Dados</h3>
+        <p>Previsão de demanda, detecção de anomalias, classificação de comportamento e sumarização de grandes volumes de dados com inteligência artificial.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFÓLIO -->
+  <section id="portfolio" style="background: var(--bg2); max-width: 100%; padding: 80px 0;">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 0 40px;">
+      <div class="section-label">Portfólio</div>
+      <h2>Projetos entregues</h2>
+      <p class="subtitle">Dashboards reais com resultados reais. Clique para explorar cada projeto.</p>
+      <div class="portfolio-grid">
+
+        <div class="portfolio-card">
+          <div class="portfolio-thumb">📈</div>
+          <div class="portfolio-info">
+            <h3>Dashboard de Vendas</h3>
+            <p>12 lojas · R$18,4M em GMV monitorado. KPIs, metas, ranking de lojas e produtos em tempo real.</p>
+            <div class="portfolio-result">✓ Decisões diárias sem reuniões semanais</div>
+            <a href="dashboard/portfolio_01_dashboard_vendas.html" class="btn btn-outline btn-sm">Ver dashboard →</a>
+          </div>
+        </div>
+
+        <div class="portfolio-card">
+          <div class="portfolio-thumb">🔍</div>
+          <div class="portfolio-info">
+            <h3>Dashboard de Perdas</h3>
+            <p>Análise de shrinkage por loja, categoria e período. Identifica onde o dinheiro some antes de virar prejuízo.</p>
+            <div class="portfolio-result">✓ Shrinkage 3,2% → 2,6% em 6 meses (−18% YoY)</div>
+            <a href="dashboard/portfolio_02_dashboard_perdas.html" class="btn btn-outline btn-sm">Ver dashboard →</a>
+          </div>
+        </div>
+
+        <div class="portfolio-card">
+          <div class="portfolio-thumb">💰</div>
+          <div class="portfolio-info">
+            <h3>Dashboard Financeiro (DRE)</h3>
+            <p>DRE gerencial automatizado com visão de margens, receitas e despesas por centro de custo.</p>
+            <div class="portfolio-result">✓ Fechamento: 3 dias → 4 horas · Margem +18% YoY</div>
+            <a href="dashboard/portfolio_03_dashboard_dre.html" class="btn btn-outline btn-sm">Ver dashboard →</a>
+          </div>
+        </div>
+
+        <div class="portfolio-card">
+          <div class="portfolio-thumb">📦</div>
+          <div class="portfolio-info">
+            <h3>Dashboard de Estoque</h3>
+            <p>4.820 SKUs monitorados. Ruptura, giro, curva ABC e excesso de estoque numa visão única.</p>
+            <div class="portfolio-result">✓ R$680K de excesso identificado · 62% das rupturas eliminadas</div>
+            <a href="dashboard/portfolio_04_dashboard_estoque.html" class="btn btn-outline btn-sm">Ver dashboard →</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <div class="cta-section" id="contato">
+    <h2>Pronto para transformar seus dados em decisão?</h2>
+    <p>Vamos conversar sobre o seu negócio. Sem jargão, sem enrolação.</p>
+    <div class="cta-group">
+      <a href="mailto:contato@nexopro.net.br" class="btn btn-primary">contato@nexopro.net.br</a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Nexo Pro · Consultoria de Dados e IA</p>
+    <div class="footer-links">
+      <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+      <a href="https://instagram.com" target="_blank">Instagram</a>
+    </div>
+  </footer>
+
+</body>
+</html>

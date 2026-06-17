@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Financeiro DRE — Rede Varejo Brasil</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1117; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; }
+
+  header {
+    background: linear-gradient(90deg, #1a1f2e 0%, #16213e 100%);
+    padding: 18px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #2d3748;
+  }
+  .logo { font-size: 20px; font-weight: 700; color: #b794f4; }
+  .logo span { color: #e2e8f0; }
+  .header-meta { font-size: 13px; color: #718096; }
+  .header-meta strong { color: #a0aec0; }
+
+  main { padding: 24px 32px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi-card {
+    background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 18px 18px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 12px 0 0 12px; }
+  .kpi-card.p1::before { background: #63b3ed; }
+  .kpi-card.p2::before { background: #68d391; }
+  .kpi-card.p3::before { background: #b794f4; }
+  .kpi-card.p4::before { background: #f6e05e; }
+  .kpi-card.p5::before { background: #f687b3; }
+
+  .kpi-label { font-size: 10px; color: #718096; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #f7fafc; margin-bottom: 4px; }
+  .kpi-delta { font-size: 11px; }
+  .up { color: #68d391; }
+  .down { color: #fc8181; }
+  .kpi-sub { font-size: 10px; color: #4a5568; margin-top: 3px; }
+
+  .charts-row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .charts-row.two { grid-template-columns: 1fr 1fr; }
+  .charts-row.big-small { grid-template-columns: 2fr 1fr; }
+
+  .chart-card { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 20px; }
+  .chart-title { font-size: 13px; font-weight: 600; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .chart-subtitle { font-size: 11px; color: #4a5568; margin-bottom: 16px; }
+
+  /* DRE Table */
+  .dre-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .dre-table td, .dre-table th { padding: 9px 14px; border-bottom: 1px solid #1e2533; }
+  .dre-table thead th { font-size: 11px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; text-align: right; }
+  .dre-table thead th:first-child { text-align: left; }
+  .dre-table tbody td { text-align: right; }
+  .dre-table tbody td:first-child { text-align: left; }
+  .dre-row-section { background: #16213e; }
+  .dre-row-section td { font-weight: 700; color: #b794f4; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .dre-row-total td { font-weight: 700; color: #e2e8f0; border-top: 2px solid #2d3748; border-bottom: 2px solid #2d3748; }
+  .dre-row-indent td:first-child { padding-left: 28px; color: #a0aec0; }
+  .dre-row-sub td { color: #718096; font-size: 12px; }
+  .dre-row-sub td:first-child { padding-left: 44px; }
+  .positive { color: #68d391 !important; }
+  .negative { color: #fc8181 !important; }
+  .neutral { color: #f6e05e !important; }
+
+  footer { text-align: center; padding: 16px; font-size: 11px; color: #4a5568; border-top: 1px solid #2d3748; margin-top: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Nexo<span>Pro</span> · Dashboard Financeiro</div>
+    <div class="header-meta" style="margin-top:4px;">Rede Varejo Brasil · <strong>DRE Gerencial 2024</strong> vs 2023</div>
+  </div>
+  <div style="text-align:right;">
+    <div class="header-meta">Competência: <strong>Jan–Dez 2024</strong></div>
+    <div class="header-meta" style="margin-top:2px;">Consolidado 12 Lojas</div>
+  </div>
+</header>
+
+<main>
+  <div class="kpi-grid">
+    <div class="kpi-card p1">
+      <div class="kpi-label">Receita Líquida</div>
+      <div class="kpi-value">R$ 17,6M</div>
+      <div class="kpi-delta up">▲ 12,1% vs 2023</div>
+      <div class="kpi-sub">Após deduções e devoluções</div>
+    </div>
+    <div class="kpi-card p2">
+      <div class="kpi-label">Margem Bruta</div>
+      <div class="kpi-value">34,2%</div>
+      <div class="kpi-delta up">▲ +1,4pp vs 2023</div>
+      <div class="kpi-sub">R$ 6,02M de MB</div>
+    </div>
+    <div class="kpi-card p3">
+      <div class="kpi-label">EBITDA</div>
+      <div class="kpi-value">R$ 2,41M</div>
+      <div class="kpi-delta up">▲ 13,7%</div>
+      <div class="kpi-sub">Margem: 13,7%</div>
+    </div>
+    <div class="kpi-card p4">
+      <div class="kpi-label">Lucro Líquido</div>
+      <div class="kpi-value">R$ 1,24M</div>
+      <div class="kpi-delta up">▲ 18,2% vs 2023</div>
+      <div class="kpi-sub">Margem: 7,0%</div>
+    </div>
+    <div class="kpi-card p5">
+      <div class="kpi-label">Ciclo Financeiro</div>
+      <div class="kpi-value">18 dias</div>
+      <div class="kpi-delta up">▼ -3 dias vs 2023</div>
+      <div class="kpi-sub">Melhora de capital de giro</div>
+    </div>
+  </div>
+
+  <div class="charts-row two">
+    <div class="chart-card">
+      <div class="chart-title">Receita, Custos e EBITDA Mensal</div>
+      <div class="chart-subtitle">R$ mil · 2024</div>
+      <div style="position:relative;height:280px;">
+        <canvas id="chartDRE"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Evolução das Margens</div>
+      <div class="chart-subtitle">MB, EBITDA e Lucro Líquido % · 2024</div>
+      <div style="position:relative;height:280px;">
+        <canvas id="chartMargens"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-row two">
+    <div class="chart-card">
+      <div class="chart-title">Composição das Despesas 2024</div>
+      <div class="chart-subtitle">Distribuição por natureza · % da receita líquida</div>
+      <div style="position:relative;height:240px;">
+        <canvas id="chartDespesas"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">DRE Consolidada 2024 vs 2023</div>
+      <div class="chart-subtitle">Valores em R$ mil · Gerencial</div>
+      <table class="dre-table" style="margin-top:8px;">
+        <thead>
+          <tr><th>Conta</th><th>2024</th><th>2023</th><th>Δ%</th></tr>
+        </thead>
+        <tbody>
+          <tr class="dre-row-section"><td colspan="4">Receitas</td></tr>
+          <tr class="dre-row-indent"><td>Receita Bruta</td><td>R$ 18.420</td><td>R$ 16.408</td><td class="positive">+12,3%</td></tr>
+          <tr class="dre-row-sub"><td>(−) Devoluções</td><td class="negative">(R$ 184)</td><td class="negative">(R$ 172)</td><td class="negative">+7,0%</td></tr>
+          <tr class="dre-row-sub"><td>(−) Impostos s/ Venda</td><td class="negative">(R$ 662)</td><td class="negative">(R$ 589)</td><td class="negative">+12,4%</td></tr>
+          <tr class="dre-row-total"><td>= Receita Líquida</td><td>R$ 17.574</td><td>R$ 15.647</td><td class="positive">+12,3%</td></tr>
+          <tr class="dre-row-section"><td colspan="4">Custos</td></tr>
+          <tr class="dre-row-indent"><td>(−) CMV</td><td class="negative">(R$ 11.564)</td><td class="negative">(R$ 10.396)</td><td class="negative">+11,2%</td></tr>
+          <tr class="dre-row-total"><td>= Margem Bruta</td><td class="positive">R$ 6.010</td><td class="positive">R$ 5.251</td><td class="positive">+14,5%</td></tr>
+          <tr class="dre-row-indent" style="font-size:11px;color:#718096;"><td>Margem Bruta %</td><td class="positive">34,2%</td><td class="neutral">33,6%</td><td class="positive">+1,4pp</td></tr>
+          <tr class="dre-row-section"><td colspan="4">Despesas Operacionais</td></tr>
+          <tr class="dre-row-sub"><td>(−) Pessoal</td><td class="negative">(R$ 1.950)</td><td class="negative">(R$ 1.784)</td><td></td></tr>
+          <tr class="dre-row-sub"><td>(−) Aluguel</td><td class="negative">(R$ 880)</td><td class="negative">(R$ 840)</td><td></td></tr>
+          <tr class="dre-row-sub"><td>(−) Marketing</td><td class="negative">(R$ 320)</td><td class="negative">(R$ 280)</td><td></td></tr>
+          <tr class="dre-row-sub"><td>(−) Outras</td><td class="negative">(R$ 450)</td><td class="negative">(R$ 420)</td><td></td></tr>
+          <tr class="dre-row-total"><td>= EBITDA</td><td class="positive">R$ 2.410</td><td class="positive">R$ 2.120</td><td class="positive">+13,7%</td></tr>
+          <tr class="dre-row-sub"><td>(−) Depreciação</td><td class="negative">(R$ 420)</td><td class="negative">(R$ 390)</td><td></td></tr>
+          <tr class="dre-row-sub"><td>(−) Juros / Financeiro</td><td class="negative">(R$ 340)</td><td class="negative">(R$ 380)</td><td></td></tr>
+          <tr class="dre-row-sub"><td>(−) IR/CSLL</td><td class="negative">(R$ 410)</td><td class="negative">(R$ 302)</td><td></td></tr>
+          <tr class="dre-row-total"><td>= Lucro Líquido</td><td class="positive">R$ 1.240</td><td class="positive">R$ 1.048</td><td class="positive">+18,3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>Dashboard criado por NexoPro · Dados fictícios para fins de demonstração · 2024</footer>
+
+<script>
+const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const rl = [1260,1310,1420,1460,1590,1520,1550,1640,1700,1740,1830,1854];
+const cmv = [840,868,932,948,1040,1000,1020,1074,1106,1131,1188,1183];
+const ebitda = [172,188,196,208,224,218,212,228,244,252,264,204];
+
+new Chart(document.getElementById('chartDRE'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Receita Líquida', data: rl, backgroundColor: 'rgba(99,179,237,0.5)', borderColor: '#63b3ed', borderWidth: 1, borderRadius: 3 },
+      { label: 'CMV', data: cmv, backgroundColor: 'rgba(252,129,129,0.5)', borderColor: '#fc8181', borderWidth: 1, borderRadius: 3 },
+      { label: 'EBITDA', data: ebitda, type: 'line', borderColor: '#68d391', borderWidth: 2, pointRadius: 3, fill: false, tension: 0.4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#a0aec0', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 10 } }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#718096', font: { size: 10 }, callback: v => 'R$' + v/1000 + 'M' }, grid: { color: '#1e2533' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartMargens'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Margem Bruta %', data: [33.3,33.7,34.4,35.1,34.6,34.2,34.2,34.5,34.9,35.0,35.1,36.2], borderColor: '#63b3ed', borderWidth: 2, pointRadius: 3, fill: false, tension: 0.4 },
+      { label: 'EBITDA %', data: [13.7,14.4,13.8,14.2,14.1,14.3,13.7,13.9,14.4,14.5,14.4,11.0], borderColor: '#b794f4', borderWidth: 2, pointRadius: 3, fill: false, tension: 0.4 },
+      { label: 'Lucro Líq. %', data: [6.2,6.8,6.4,6.9,6.7,7.0,6.4,6.8,7.2,7.4,7.3,4.9], borderColor: '#68d391', borderWidth: 2, pointRadius: 3, fill: false, tension: 0.4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#a0aec0', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 10 } }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#718096', font: { size: 10 }, callback: v => v+'%' }, grid: { color: '#1e2533' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartDespesas'), {
+  type: 'bar',
+  data: {
+    labels: ['Pessoal','CMV','Aluguel','Depr.','Impostos','Marketing','Juros','Outras'],
+    datasets: [{
+      label: '% Receita Líquida',
+      data: [11.1, 65.8, 5.0, 2.4, 3.8, 1.8, 1.9, 2.6],
+      backgroundColor: ['#b794f4','#fc8181','#63b3ed','#718096','#f6e05e','#68d391','#f6ad55','#76e4f7'],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#a0aec0', font: { size: 10 } }, grid: { display: false } },
+      y: { ticks: { color: '#718096', font: { size: 10 }, callback: v => v+'%' }, grid: { color: '#1e2533' } }
+    }
+  }
+});
+</script>
+</body>
+</html>

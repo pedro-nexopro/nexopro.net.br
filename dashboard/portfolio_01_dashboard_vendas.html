@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Vendas — Rede Varejo Brasil</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1117; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; }
+
+  header {
+    background: linear-gradient(90deg, #1a1f2e 0%, #16213e 100%);
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2d3748;
+  }
+  .logo { font-size: 20px; font-weight: 700; color: #63b3ed; letter-spacing: 0.5px; }
+  .logo span { color: #e2e8f0; }
+  .header-meta { font-size: 13px; color: #718096; }
+  .header-meta strong { color: #a0aec0; }
+
+  .filters {
+    background: #1a1f2e;
+    padding: 12px 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    border-bottom: 1px solid #2d3748;
+    flex-wrap: wrap;
+  }
+  .filter-label { font-size: 12px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filter-chip {
+    background: #2d3748;
+    border: 1px solid #4a5568;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: #a0aec0;
+    cursor: pointer;
+  }
+  .filter-chip.active {
+    background: #2b6cb0;
+    border-color: #63b3ed;
+    color: #ebf8ff;
+  }
+
+  main { padding: 24px 32px; }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 12px 0 0 12px;
+  }
+  .kpi-card.blue::before { background: #63b3ed; }
+  .kpi-card.green::before { background: #68d391; }
+  .kpi-card.yellow::before { background: #f6e05e; }
+  .kpi-card.purple::before { background: #b794f4; }
+
+  .kpi-label { font-size: 11px; color: #718096; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 26px; font-weight: 700; color: #f7fafc; margin-bottom: 6px; }
+  .kpi-delta {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-delta.up { color: #68d391; }
+  .kpi-delta.down { color: #fc8181; }
+  .kpi-sub { font-size: 11px; color: #718096; margin-top: 4px; }
+
+  /* Charts grid */
+  .charts-row {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .charts-row.two { grid-template-columns: 2fr 1fr; }
+  .charts-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .chart-card {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #a0aec0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .chart-subtitle {
+    font-size: 11px;
+    color: #4a5568;
+    margin-bottom: 16px;
+  }
+  .chart-wrap { position: relative; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #2d3748;
+  }
+  tbody td { padding: 10px 12px; color: #e2e8f0; border-bottom: 1px solid #1e2533; }
+  tbody tr:hover { background: #20263a; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.hit { background: #1c4532; color: #68d391; }
+  .badge.miss { background: #3d1c1c; color: #fc8181; }
+  .badge.warn { background: #3d3000; color: #f6e05e; }
+
+  .bar-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bar-mini-track {
+    flex: 1;
+    height: 6px;
+    background: #2d3748;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-mini-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #63b3ed;
+  }
+
+  footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 11px;
+    color: #4a5568;
+    border-top: 1px solid #2d3748;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Nexo<span>Pro</span> · Dashboard de Vendas</div>
+    <div class="header-meta" style="margin-top:4px;">Rede Varejo Brasil · <strong>Jan–Dez 2024</strong> · 12 Lojas</div>
+  </div>
+  <div style="text-align:right;">
+    <div class="header-meta">Atualizado em <strong>30/12/2024</strong></div>
+    <div class="header-meta" style="margin-top:2px;">Análise Anual de Performance</div>
+  </div>
+</header>
+
+<div class="filters">
+  <span class="filter-label">Período:</span>
+  <span class="filter-chip active">2024 Completo</span>
+  <span class="filter-chip">S1 2024</span>
+  <span class="filter-chip">S2 2024</span>
+  <span class="filter-label" style="margin-left:8px;">Região:</span>
+  <span class="filter-chip active">Todas</span>
+  <span class="filter-chip">Sudeste</span>
+  <span class="filter-chip">Sul</span>
+  <span class="filter-chip">Nordeste</span>
+</div>
+
+<main>
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Faturamento Total</div>
+      <div class="kpi-value">R$ 18,4M</div>
+      <div class="kpi-delta up">▲ 12,3% vs 2023</div>
+      <div class="kpi-sub">Meta: R$ 17,0M</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Ticket Médio</div>
+      <div class="kpi-value">R$ 147,80</div>
+      <div class="kpi-delta up">▲ 8,1% vs 2023</div>
+      <div class="kpi-sub">124.493 transações</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Margem Bruta</div>
+      <div class="kpi-value">34,2%</div>
+      <div class="kpi-delta up">▲ 1,4pp vs 2023</div>
+      <div class="kpi-sub">R$ 6,3M de margem</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Lojas no Meta</div>
+      <div class="kpi-value">9 / 12</div>
+      <div class="kpi-delta up">▲ 2 lojas vs 2023</div>
+      <div class="kpi-sub">75% de atingimento</div>
+    </div>
+  </div>
+
+  <!-- Faturamento + Mix -->
+  <div class="charts-row two">
+    <div class="chart-card">
+      <div class="chart-title">Faturamento Mensal</div>
+      <div class="chart-subtitle">Realizado vs Meta · R$ mil</div>
+      <div class="chart-wrap" style="height:260px;">
+        <canvas id="chartVendas"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Mix de Vendas por Categoria</div>
+      <div class="chart-subtitle">Participação no faturamento 2024</div>
+      <div class="chart-wrap" style="height:260px;">
+        <canvas id="chartMix"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket + Regiões -->
+  <div class="charts-row three">
+    <div class="chart-card">
+      <div class="chart-title">Ticket Médio Mensal</div>
+      <div class="chart-subtitle">Evolução R$ por transação</div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="chartTicket"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Transações por Dia da Semana</div>
+      <div class="chart-subtitle">Volume médio semanal</div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="chartDia"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Faturamento por Região</div>
+      <div class="chart-subtitle">Share % do total 2024</div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="chartRegiao"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ranking Lojas -->
+  <div class="chart-card">
+    <div class="chart-title">Ranking de Lojas — Performance 2024</div>
+    <div class="chart-subtitle">Faturamento, meta e variação vs ano anterior</div>
+    <table style="margin-top:12px;">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Loja</th>
+          <th>Faturamento</th>
+          <th>Meta</th>
+          <th>Atingimento</th>
+          <th>vs 2023</th>
+          <th>Ticket Médio</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><strong>Loja SP-Centro</strong></td><td>R$ 2.840.000</td><td>R$ 2.600.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:109%;background:#68d391;"></div></div><span>109%</span></div></td>
+          <td class="kpi-delta up" style="display:table-cell;">▲ 18,2%</td><td>R$ 163,40</td><td><span class="badge hit">✓ Meta</span></td>
+        </tr>
+        <tr>
+          <td>2</td><td><strong>Loja RJ-Barra</strong></td><td>R$ 2.610.000</td><td>R$ 2.400.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:109%;background:#68d391;"></div></div><span>109%</span></div></td>
+          <td class="kpi-delta up" style="display:table-cell;">▲ 14,6%</td><td>R$ 158,20</td><td><span class="badge hit">✓ Meta</span></td>
+        </tr>
+        <tr>
+          <td>3</td><td><strong>Loja MG-Savassi</strong></td><td>R$ 2.280.000</td><td>R$ 2.100.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:109%;background:#68d391;"></div></div><span>109%</span></div></td>
+          <td class="kpi-delta up" style="display:table-cell;">▲ 11,3%</td><td>R$ 154,80</td><td><span class="badge hit">✓ Meta</span></td>
+        </tr>
+        <tr>
+          <td>4</td><td><strong>Loja PR-Água Verde</strong></td><td>R$ 1.920.000</td><td>R$ 1.800.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:107%;background:#68d391;"></div></div><span>107%</span></div></td>
+          <td class="kpi-delta up" style="display:table-cell;">▲ 9,8%</td><td>R$ 149,60</td><td><span class="badge hit">✓ Meta</span></td>
+        </tr>
+        <tr>
+          <td>5</td><td><strong>Loja SP-Lapa</strong></td><td>R$ 1.740.000</td><td>R$ 1.750.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:99%;background:#f6e05e;"></div></div><span>99%</span></div></td>
+          <td class="kpi-delta up" style="display:table-cell;">▲ 6,2%</td><td>R$ 142,30</td><td><span class="badge warn">⚡ Próximo</span></td>
+        </tr>
+        <tr>
+          <td>6</td><td><strong>Loja RS-Moinhos</strong></td><td>R$ 1.610.000</td><td>R$ 1.600.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:101%;background:#68d391;"></div></div><span>101%</span></div></td>
+          <td class="kpi-delta up" style="display:table-cell;">▲ 7,4%</td><td>R$ 140,10</td><td><span class="badge hit">✓ Meta</span></td>
+        </tr>
+        <tr>
+          <td>7</td><td><strong>Loja BA-Pituba</strong></td><td>R$ 1.480.000</td><td>R$ 1.500.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:99%;background:#f6e05e;"></div></div><span>99%</span></div></td>
+          <td class="kpi-delta up" style="display:table-cell;">▲ 5,1%</td><td>R$ 136,90</td><td><span class="badge warn">⚡ Próximo</span></td>
+        </tr>
+        <tr>
+          <td>8</td><td><strong>Loja CE-Aldeota</strong></td><td>R$ 1.230.000</td><td>R$ 1.400.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:88%;background:#fc8181;"></div></div><span>88%</span></div></td>
+          <td class="kpi-delta down" style="display:table-cell;">▼ 2,3%</td><td>R$ 131,40</td><td><span class="badge miss">✗ Abaixo</span></td>
+        </tr>
+        <tr>
+          <td>9</td><td><strong>Loja PE-Boa Viagem</strong></td><td>R$ 1.180.000</td><td>R$ 1.350.000</td>
+          <td><div class="bar-mini"><div class="bar-mini-track"><div class="bar-mini-fill" style="width:87%;background:#fc8181;"></div></div><span>87%</span></div></td>
+          <td class="kpi-delta down" style="display:table-cell;">▼ 3,7%</td><td>R$ 129,80</td><td><span class="badge miss">✗ Abaixo</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer>Dashboard criado por NexoPro · Dados fictícios para fins de demonstração · 2024</footer>
+
+<script>
+const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const realizado = [1180,1240,1380,1420,1560,1490,1520,1600,1670,1720,1810,1830];
+const meta = [1200,1200,1300,1350,1450,1450,1500,1550,1600,1650,1700,1800];
+const ticket = [132,134,138,141,145,143,146,150,154,157,161,163];
+
+// Chart 1 - Faturamento
+new Chart(document.getElementById('chartVendas'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Realizado', data: realizado, backgroundColor: 'rgba(99,179,237,0.7)', borderColor: '#63b3ed', borderWidth: 1, borderRadius: 4 },
+      { label: 'Meta', data: meta, type: 'line', borderColor: '#f6e05e', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#a0aec0', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 10 } }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#718096', font: { size: 10 }, callback: v => 'R$' + v/1000 + 'k' }, grid: { color: '#1e2533' } }
+    }
+  }
+});
+
+// Chart 2 - Mix categorias
+new Chart(document.getElementById('chartMix'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Mercearia Seca','Perecíveis','Bebidas','Limpeza','HPC','Outros'],
+    datasets: [{ data: [32,22,18,12,10,6], backgroundColor: ['#63b3ed','#68d391','#f6e05e','#b794f4','#f687b3','#76e4f7'], borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { color: '#a0aec0', font: { size: 11 }, boxWidth: 12 } } },
+    cutout: '65%'
+  }
+});
+
+// Chart 3 - Ticket
+new Chart(document.getElementById('chartTicket'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [{ label: 'Ticket Médio', data: ticket, borderColor: '#68d391', backgroundColor: 'rgba(104,211,145,0.1)', borderWidth: 2, pointRadius: 3, fill: true, tension: 0.4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 9 } }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#718096', font: { size: 9 }, callback: v => 'R$' + v }, grid: { color: '#1e2533' } }
+    }
+  }
+});
+
+// Chart 4 - Dia da semana
+new Chart(document.getElementById('chartDia'), {
+  type: 'bar',
+  data: {
+    labels: ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],
+    datasets: [{ data: [8200,8800,9100,9400,11200,13800,10600], backgroundColor: ['#4a5568','#4a5568','#4a5568','#4a5568','#63b3ed','#b794f4','#63b3ed'], borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 10 } }, grid: { display: false } },
+      y: { ticks: { color: '#718096', font: { size: 9 }, callback: v => v/1000 + 'k' }, grid: { color: '#1e2533' } }
+    }
+  }
+});
+
+// Chart 5 - Região
+new Chart(document.getElementById('chartRegiao'), {
+  type: 'pie',
+  data: {
+    labels: ['Sudeste','Sul','Nordeste'],
+    datasets: [{ data: [58,22,20], backgroundColor: ['#63b3ed','#68d391','#f6e05e'], borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { color: '#a0aec0', font: { size: 11 }, boxWidth: 12 } } }
+  }
+});
+</script>
+</body>
+</html>

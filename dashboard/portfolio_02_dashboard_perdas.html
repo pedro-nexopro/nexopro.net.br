@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Perdas — Shrinkage Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0f1117; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; }
+
+  header {
+    background: linear-gradient(90deg, #1a1f2e 0%, #16213e 100%);
+    padding: 18px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #2d3748;
+  }
+  .logo { font-size: 20px; font-weight: 700; color: #fc8181; letter-spacing: 0.5px; }
+  .logo span { color: #e2e8f0; }
+  .header-meta { font-size: 13px; color: #718096; }
+  .header-meta strong { color: #a0aec0; }
+
+  main { padding: 24px 32px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 20px 22px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%; border-radius: 12px 0 0 12px;
+  }
+  .kpi-card.red::before { background: #fc8181; }
+  .kpi-card.orange::before { background: #f6ad55; }
+  .kpi-card.yellow::before { background: #f6e05e; }
+  .kpi-card.green::before { background: #68d391; }
+
+  .kpi-label { font-size: 11px; color: #718096; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 26px; font-weight: 700; color: #f7fafc; margin-bottom: 6px; }
+  .kpi-delta { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .kpi-delta.up { color: #fc8181; }
+  .kpi-delta.down { color: #68d391; }
+  .kpi-sub { font-size: 11px; color: #718096; margin-top: 4px; }
+
+  .charts-row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .charts-row.two { grid-template-columns: 1fr 1fr; }
+  .charts-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .charts-row.big-small { grid-template-columns: 2fr 1fr; }
+
+  .chart-card {
+    background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 20px;
+  }
+  .chart-title { font-size: 13px; font-weight: 600; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .chart-subtitle { font-size: 11px; color: #4a5568; margin-bottom: 16px; }
+
+  /* Alert cards */
+  .alert-list { display: flex; flex-direction: column; gap: 10px; }
+  .alert-item {
+    display: flex; align-items: center; gap: 14px;
+    background: #16213e; border-radius: 8px; padding: 12px 14px;
+    border-left: 3px solid;
+  }
+  .alert-item.critical { border-color: #fc8181; }
+  .alert-item.warn { border-color: #f6ad55; }
+  .alert-item.info { border-color: #f6e05e; }
+  .alert-icon { font-size: 18px; }
+  .alert-text { flex: 1; }
+  .alert-title { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+  .alert-desc { font-size: 11px; color: #718096; margin-top: 2px; }
+  .alert-val { font-size: 15px; font-weight: 700; }
+  .alert-val.red { color: #fc8181; }
+  .alert-val.orange { color: #f6ad55; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #2d3748; }
+  tbody td { padding: 10px 12px; color: #e2e8f0; border-bottom: 1px solid #1e2533; }
+  tbody tr:hover { background: #20263a; }
+
+  .heat {
+    display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  }
+  .heat.h1 { background: #1c4532; color: #68d391; }
+  .heat.h2 { background: #3d3000; color: #f6e05e; }
+  .heat.h3 { background: #4a2000; color: #f6ad55; }
+  .heat.h4 { background: #3d1c1c; color: #fc8181; }
+
+  footer { text-align: center; padding: 16px; font-size: 11px; color: #4a5568; border-top: 1px solid #2d3748; margin-top: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Nexo<span>Pro</span> · Shrinkage Analysis</div>
+    <div class="header-meta" style="margin-top:4px;">Rede Varejo Brasil · <strong>Jan–Dez 2024</strong> · Análise de Perdas</div>
+  </div>
+  <div style="text-align:right;">
+    <div class="header-meta">Atualizado em <strong>30/12/2024</strong></div>
+    <div class="header-meta" style="margin-top:2px;color:#fc8181;">⚠ Meta de perda: ≤ 1,5% do faturamento</div>
+  </div>
+</header>
+
+<main>
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">Total de Perdas</div>
+      <div class="kpi-value">R$ 478.200</div>
+      <div class="kpi-delta up">▲ 2,6% vs 2023</div>
+      <div class="kpi-sub">2,60% do faturamento</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Perda Operacional</div>
+      <div class="kpi-value">R$ 204.800</div>
+      <div class="kpi-delta up">▲ 42,8% do total</div>
+      <div class="kpi-sub">Avarias, vencimento</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Furto / Subtração</div>
+      <div class="kpi-value">R$ 163.200</div>
+      <div class="kpi-delta up">▲ 34,1% do total</div>
+      <div class="kpi-sub">Externo e interno</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Melhor Loja</div>
+      <div class="kpi-value">0,94%</div>
+      <div class="kpi-delta down">▼ Abaixo da meta</div>
+      <div class="kpi-sub">Loja MG-Savassi</div>
+    </div>
+  </div>
+
+  <div class="charts-row big-small">
+    <div class="chart-card">
+      <div class="chart-title">Evolução de Perdas Mensal</div>
+      <div class="chart-subtitle">R$ em perdas vs % do faturamento · 2024</div>
+      <div style="position:relative;height:260px;">
+        <canvas id="chartEvolucao"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Alertas Críticos</div>
+      <div class="chart-subtitle">Lojas/departamentos acima da meta</div>
+      <div class="alert-list" style="margin-top:8px;">
+        <div class="alert-item critical">
+          <div class="alert-icon">🔴</div>
+          <div class="alert-text">
+            <div class="alert-title">Loja CE-Aldeota</div>
+            <div class="alert-desc">Perdas em alta por 3 meses consecutivos</div>
+          </div>
+          <div class="alert-val red">4,8%</div>
+        </div>
+        <div class="alert-item critical">
+          <div class="alert-icon">🔴</div>
+          <div class="alert-text">
+            <div class="alert-title">Loja PE-Boa Viagem</div>
+            <div class="alert-desc">Seção de FLV com 6,2% de perda</div>
+          </div>
+          <div class="alert-val red">4,2%</div>
+        </div>
+        <div class="alert-item warn">
+          <div class="alert-icon">🟠</div>
+          <div class="alert-text">
+            <div class="alert-title">Setor Frios — Rede</div>
+            <div class="alert-desc">Temperatura fora do padrão em Nov/Dez</div>
+          </div>
+          <div class="alert-val orange">3,1%</div>
+        </div>
+        <div class="alert-item warn">
+          <div class="alert-icon">🟠</div>
+          <div class="alert-text">
+            <div class="alert-title">Loja BA-Pituba</div>
+            <div class="alert-desc">Descontinuados não liquidados</div>
+          </div>
+          <div class="alert-val orange">2,9%</div>
+        </div>
+        <div class="alert-item info">
+          <div class="alert-icon">🟡</div>
+          <div class="alert-text">
+            <div class="alert-title">Padaria — SP-Centro</div>
+            <div class="alert-desc">Produção acima da demanda</div>
+          </div>
+          <div class="alert-val orange">2,2%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-row three">
+    <div class="chart-card">
+      <div class="chart-title">Tipos de Perda</div>
+      <div class="chart-subtitle">Distribuição % · 2024</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartTipos"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Perdas por Departamento</div>
+      <div class="chart-subtitle">% sobre o faturamento do depto</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartDepto"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">% Perda por Loja</div>
+      <div class="chart-subtitle">Ranking crescente — meta 1,5%</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="chartLojas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Detalhamento por Departamento e Tipo de Perda</div>
+    <div class="chart-subtitle">Valores em R$ e percentual sobre faturamento do departamento</div>
+    <table style="margin-top:12px;">
+      <thead>
+        <tr>
+          <th>Departamento</th>
+          <th>Faturamento Depto</th>
+          <th>Perda Operacional</th>
+          <th>Furto Externo</th>
+          <th>Furto Interno</th>
+          <th>Perda Adm.</th>
+          <th>Total R$</th>
+          <th>% Perda</th>
+          <th>Risco</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>FLV (Hortifrutti)</strong></td><td>R$ 1.840.000</td><td>R$ 68.200</td><td>R$ 12.400</td><td>R$ 4.800</td><td>R$ 3.100</td><td>R$ 88.500</td><td>4,81%</td><td><span class="heat h4">Crítico</span></td></tr>
+        <tr><td><strong>Padaria/Forno</strong></td><td>R$ 1.120.000</td><td>R$ 32.400</td><td>R$ 6.200</td><td>R$ 1.900</td><td>R$ 1.200</td><td>R$ 41.700</td><td>3,72%</td><td><span class="heat h3">Alto</span></td></tr>
+        <tr><td><strong>Frios/Laticínios</strong></td><td>R$ 1.640.000</td><td>R$ 28.900</td><td>R$ 8.400</td><td>R$ 3.200</td><td>R$ 2.400</td><td>R$ 42.900</td><td>2,62%</td><td><span class="heat h3">Alto</span></td></tr>
+        <tr><td><strong>Açougue</strong></td><td>R$ 980.000</td><td>R$ 12.800</td><td>R$ 4.100</td><td>R$ 1.600</td><td>R$ 1.800</td><td>R$ 20.300</td><td>2,07%</td><td><span class="heat h2">Médio</span></td></tr>
+        <tr><td><strong>Bebidas</strong></td><td>R$ 3.312.000</td><td>R$ 18.400</td><td>R$ 22.600</td><td>R$ 14.200</td><td>R$ 9.400</td><td>R$ 64.600</td><td>1,95%</td><td><span class="heat h2">Médio</span></td></tr>
+        <tr><td><strong>HPC / Cosméticos</strong></td><td>R$ 1.840.000</td><td>R$ 4.200</td><td>R$ 18.400</td><td>R$ 9.800</td><td>R$ 2.600</td><td>R$ 35.000</td><td>1,90%</td><td><span class="heat h2">Médio</span></td></tr>
+        <tr><td><strong>Mercearia Seca</strong></td><td>R$ 5.888.000</td><td>R$ 28.400</td><td>R$ 38.200</td><td>R$ 22.400</td><td>R$ 9.800</td><td>R$ 98.800</td><td>1,68%</td><td><span class="heat h2">Médio</span></td></tr>
+        <tr><td><strong>Limpeza / Bazar</strong></td><td>R$ 2.208.000</td><td>R$ 8.100</td><td>R$ 12.800</td><td>R$ 6.400</td><td>R$ 3.100</td><td>R$ 30.400</td><td>1,38%</td><td><span class="heat h1">Baixo</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer>Dashboard criado por NexoPro · Dados fictícios para fins de demonstração · 2024</footer>
+
+<script>
+const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const perdas = [34200,36800,38400,37100,39200,40800,38600,41200,42800,44100,47600,57400];
+const pctFat = [2.3,2.4,2.2,2.1,2.5,2.7,2.5,2.6,2.6,2.6,2.6,3.1];
+
+new Chart(document.getElementById('chartEvolucao'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Perdas R$', data: perdas, backgroundColor: 'rgba(252,129,129,0.6)', borderColor: '#fc8181', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+      { label: '% Fat.', data: pctFat, type: 'line', borderColor: '#f6e05e', borderWidth: 2, pointRadius: 3, fill: false, tension: 0.4, yAxisID: 'y1' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#a0aec0', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 10 } }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#718096', font: { size: 10 }, callback: v => 'R$'+v/1000+'k' }, grid: { color: '#1e2533' }, position: 'left' },
+      y1: { ticks: { color: '#f6e05e', font: { size: 10 }, callback: v => v+'%' }, grid: { display: false }, position: 'right' }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartTipos'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Operacional / Avaria','Furto Externo','Furto Interno','Administrativa','Administrativa'],
+    datasets: [{ data: [42.8,26.3,14.2,9.8,6.9], backgroundColor: ['#f6ad55','#fc8181','#f687b3','#f6e05e','#76e4f7'], borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { color: '#a0aec0', font: { size: 10 }, boxWidth: 10 } } },
+    cutout: '60%'
+  }
+});
+
+new Chart(document.getElementById('chartDepto'), {
+  type: 'bar',
+  data: {
+    labels: ['FLV','Padaria','Frios','Açougue','Bebidas','HPC','Mercearia','Limpeza'],
+    datasets: [{
+      data: [4.81, 3.72, 2.62, 2.07, 1.95, 1.90, 1.68, 1.38],
+      backgroundColor: v => ['#fc8181','#fc8181','#f6ad55','#f6ad55','#f6e05e','#f6e05e','#68d391','#68d391'][v.dataIndex],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 9 }, callback: v => v+'%' }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#a0aec0', font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartLojas'), {
+  type: 'bar',
+  data: {
+    labels: ['MG-Savassi','RS-Moinhos','SP-Centro','PR-Água Verde','RJ-Barra','SP-Lapa','BA-Pituba','RS-Pelotas','CE-Aldeota','PE-Boa Viagem'],
+    datasets: [{
+      data: [0.94, 1.12, 1.38, 1.52, 1.68, 2.1, 2.9, 3.2, 4.8, 4.2],
+      backgroundColor: v => {
+        const vals = [0.94,1.12,1.38,1.52,1.68,2.1,2.9,3.2,4.8,4.2];
+        return vals[v.dataIndex] <= 1.5 ? '#68d391' : vals[v.dataIndex] <= 2.5 ? '#f6e05e' : '#fc8181';
+      },
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#718096', font: { size: 9 }, callback: v => v+'%' }, grid: { color: '#1e2533' } },
+      y: { ticks: { color: '#a0aec0', font: { size: 9 } }, grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
