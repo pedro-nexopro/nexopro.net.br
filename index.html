@@ -316,6 +316,145 @@
     footer .footer-links { display: flex; gap: 20px; }
     footer .footer-links a { font-size: 13px; color: var(--muted); }
 
+    /* ── COMO FUNCIONA ── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      position: relative;
+    }
+    .step-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 28px;
+      position: relative;
+    }
+    .step-number {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .step-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .step-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .step-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    /* ── QUEM SOMOS ── */
+    .about-section {
+      padding: 80px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .about-photo {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .about-text h2 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .about-text .about-role {
+      font-size: 15px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .about-text p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .about-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }
+    .about-tag {
+      background: rgba(99,179,237,.1);
+      border: 1px solid rgba(99,179,237,.25);
+      color: var(--accent);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .about-photo { max-width: 240px; }
+    }
+
+    /* ── FAQ ── */
+    .faq-section {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 80px 40px;
+    }
+    .faq-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .faq-inner .section-label { text-align: center; }
+    .faq-inner h2 { text-align: center; margin-bottom: 48px; }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      padding: 20px 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .faq-question:hover { color: var(--accent); }
+    .faq-icon { font-size: 18px; flex-shrink: 0; transition: transform .2s; }
+    .faq-answer {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease, padding .3s ease;
+    }
+    .faq-item.open .faq-answer { max-height: 200px; padding-bottom: 20px; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+
     /* ── CONTACT SECTION ── */
     .contact-section {
       background: var(--bg2);
@@ -567,6 +706,33 @@
     </div>
   </section>
 
+  <!-- COMO FUNCIONA -->
+  <section>
+    <div class="section-label">Como funciona</div>
+    <h2>Do primeiro contato à entrega</h2>
+    <p class="subtitle">Processo simples, sem burocracia. Em semanas você já tem resultado na mesa.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-icon">🔍</div>
+        <div class="step-number">Passo 01</div>
+        <h3>Diagnóstico</h3>
+        <p>Uma conversa sem compromisso sobre seu negócio, seus dados e onde você está perdendo dinheiro. Sem jargão, sem apresentação de vendas.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">📋</div>
+        <div class="step-number">Passo 02</div>
+        <h3>Proposta</h3>
+        <p>Apresentamos a solução ideal com escopo, prazo e investimento definidos. Você sabe exatamente o que vai receber antes de assinar qualquer coisa.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">🚀</div>
+        <div class="step-number">Passo 03</div>
+        <h3>Entrega</h3>
+        <p>Desenvolvemos, testamos e implementamos junto com você. Só encerramos quando o time estiver usando e o resultado aparecer.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- PORTFÓLIO -->
   <section id="portfolio" style="background: var(--bg2); max-width: 100%; padding: 80px 0;">
     <div style="max-width: 1100px; margin: 0 auto; padding: 0 40px;">
@@ -693,6 +859,71 @@
     </div>
   </div>
 
+  <!-- QUEM SOMOS -->
+  <section class="about-section">
+    <div class="section-label">Quem somos</div>
+    <div class="about-grid">
+      <img src="Foto-Pedro.jpeg" alt="Pedro Victor — Fundador da Nexo Pro" class="about-photo">
+      <div class="about-text">
+        <h2>Pedro Victor</h2>
+        <div class="about-role">Fundador · Nexo Pro</div>
+        <p>Sou analista de dados especializado em transformar operações complexas em decisões simples. Trabalho com Python, Power BI e IA aplicada ao dia a dia de empresas de varejo e indústria.</p>
+        <p>A Nexo Pro nasceu de uma constatação clara: a maioria das empresas tem dados — mas poucos sabem o que fazer com eles. Nossa missão é mudar isso com soluções práticas, entregues rápido e que geram resultado real.</p>
+        <p>Atendemos 100% remoto, em todo o Brasil.</p>
+        <div class="about-tags">
+          <span class="about-tag">Python</span>
+          <span class="about-tag">Power BI</span>
+          <span class="about-tag">IA Aplicada</span>
+          <span class="about-tag">Varejo</span>
+          <span class="about-tag">Indústria</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <div class="faq-section">
+    <div class="faq-inner">
+      <div class="section-label">Dúvidas</div>
+      <h2>Perguntas frequentes</h2>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Preciso ter um sistema de gestão para contratar vocês?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Não. Trabalhamos com o que você já tem — planilhas, ERP, arquivos CSV. Nosso trabalho começa justamente onde os dados estão, independente do nível de maturidade tecnológica da sua empresa.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Quanto tempo leva para entregar um projeto?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Depende do escopo, mas a maioria dos projetos é entregue em 2 a 6 semanas. Dashboards simples podem sair em menos de 2 semanas. Projetos de automação e IA variam conforme a complexidade.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Funciona para empresas pequenas?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Sim. Atendemos desde empresas com 1 loja até redes com dezenas de unidades. O que importa é ter dados para analisar e vontade de tomar decisões melhores — não o tamanho da empresa.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Os dashboards ficam atualizando automaticamente?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Sim, configuramos a atualização automática conforme a frequência que você precisa — diária, semanal ou em tempo real. Isso é definido na etapa de proposta.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Minha equipe vai conseguir usar sem treinamento?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Essa é uma das nossas prioridades. Entregamos soluções pensadas para quem não é técnico — simples de ler, simples de usar. Incluímos uma sessão de apresentação para o time na entrega.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING WHATSAPP -->
   <a href="https://wa.me/5531991446825?text=Ol%C3%A1!%20Gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20da%20Nexo%20Pro." target="_blank" class="wpp-float" title="Falar no WhatsApp">
     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -704,10 +935,19 @@
   <footer>
     <p>© 2026 Nexo Pro · Consultoria de Dados e IA</p>
     <div class="footer-links">
-      <a href="https://linkedin.com" target="_blank">LinkedIn</a>
-      <a href="https://instagram.com" target="_blank">Instagram</a>
+      <a href="https://www.linkedin.com/in/pedro-victor-de-oliveira" target="_blank">LinkedIn</a>
+      <a href="https://www.instagram.com/nexopro.dados/" target="_blank">Instagram</a>
     </div>
   </footer>
+
+  <script>
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+  </script>
 
 </body>
 </html>
